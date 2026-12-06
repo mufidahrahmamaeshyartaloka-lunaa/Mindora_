@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINDORA - AI Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101321;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 900px;
+            height: 90vh;
+            background: #1b2033;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 22px;
+            background: #252c45;
+            border-bottom: 1px solid #343c57;
+        }
+
+        header h1 {
+            color: #a9b8ff;
+            font-size: 26px;
+        }
+
+        header p {
+            color: #aab2cc;
+            margin-top: 6px;
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .message {
+            padding: 13px 17px;
+            margin-bottom: 15px;
+            border-radius: 13px;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
+        .bot {
+            background: #303954;
+        }
+
+        .user {
+            background: #5369b5;
+            margin-left: auto;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 18px;
+            background: #252c45;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            outline: none;
+            border-radius: 10px;
+            background: #343c57;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 10px;
+            background: #758aff;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5c73e8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>✦ MINDORA</h1>
+            <p>Your Intelligent AI Companion</p>
+        </header>
+
+        <div id="chat-box">
+            <div class="message bot">
+                Halo! Selamat datang di MINDORA.
+                Ada yang bisa aku bantu hari ini?
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Tulis pesanmu di sini..."
+            >
+            <button onclick="sendMessage()">Kirim</button>
+        </div>
+
+    </div>
+
+
+<script>
+    async function sendMessage() {
+        const input = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user";
+        userMessage.textContent = message;
+        chatBox.appendChild(userMessage);
+
+        input.value = "";
+
+        const loading = document.createElement("div");
+        loading.className = "message bot";
+        loading.textContent = "MINDORA sedang berpikir...";
+        chatBox.appendChild(loading);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+
+            loading.textContent = data.reply || data.error;
+
+        } catch (error) {
+            loading.textContent =
+                "Maaf, terjadi kesalahan. Coba lagi ya!";
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById("user-input")
+        .addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+</script>
+
+
+</body>
+</html>
